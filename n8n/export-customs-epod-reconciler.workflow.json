@@ -1,0 +1,242 @@
+{
+  "name": "AI Export Customs Cross-Doc Auditor, Coretax Gate & QR e-POD Pipeline (POD Intel)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & Credentials (2 Minutes)\n\nAutomates **Export Proforma/Commercial Invoice/Packing List cross-document validation, live USITC HTS Section 301 duty checks, Split-PO quota enforcement, and Ed25519 QR e-POD Surat Jalan issuance**.\n\n### Required Environment Variables & Credentials\n1. **POD Intel API Key:** Set `RAPIDAPI_KEY` (`x-rapidapi-key`) or `NOVRANA_SERVICE_KEY` (`X-Novrana-Service-Key` for direct `pod.novrana.com` / `invoice-novrana` integration).\n2. **OpenAI Credential:** Connect OpenAI (`gpt-4o-mini`) on the **AI Trade & Customs Compliance Agent** node.\n3. **Slack & Google Sheets:** Connect Slack for customs hold alerts and Google Sheets for the `Trade_ePOD_Ledger` tab.",
+        "height": 340,
+        "width": 540,
+        "color": 4
+      },
+      "id": "sticky-setup",
+      "name": "Setup & Credentials",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [80, -140]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pod-intel-export-intake",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-export-intake",
+      "name": "ERP Shipment & PO Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [100, 300],
+      "webhookId": "pod-intel-export-intake"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pod.novrana.com/v1/reconcile-export",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Novrana-Service-Key",
+              "value": "={{ $env.NOVRANA_SERVICE_KEY }}"
+            },
+            {
+              "name": "X-Novrana-Account-Id",
+              "value": "={{ $json.accountId || 'acc_n8n_ops' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.exportBundle) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "http-reconcile-export",
+      "name": "Audit Export PI / CI / Packing List",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [380, 300],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.customsReady }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-customs-ready",
+      "name": "Customs Ready Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pod.novrana.com/v1/issue-pod",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Novrana-Service-Key",
+              "value": "={{ $env.NOVRANA_SERVICE_KEY }}"
+            },
+            {
+              "name": "X-Novrana-Account-Id",
+              "value": "={{ $('ERP Shipment & PO Webhook').first().json.accountId || 'acc_n8n_ops' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('ERP Shipment & PO Webhook').first().json.podDispatch) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-issue-epod",
+      "name": "Issue Signed QR Surat Jalan & PIN",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 200],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ `Export Reconciliation Report:\n${JSON.stringify($('Audit Export PI / CI / Packing List').first().json)}\n\nSummarize exact document discrepancies, carton sequence/weight fixes required before PEB/CBP filing, and container stowage recommendations.` }}",
+        "options": {
+          "systemMessage": "You are a Licensed Customs Compliance & Logistics Auditor. Cite exact SKU, carton range, weight, and Incoterms 2020 discrepancy codes from the JSON report without fabricating numbers."
+        }
+      },
+      "id": "agent-customs-hold",
+      "name": "AI Customs Remediation Brief",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [940, 440]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "lm-openai-customs",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [940, 640]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0000000000",
+          "mode": "id"
+        },
+        "text": "={{ `*CUSTOMS HOLD — Document Discrepancy Detected*\n*Shipment:* ${$('Audit Export PI / CI / Packing List').first().json.shipmentRef}\n*Readiness Score:* ${$('Audit Export PI / CI / Packing List').first().json.readinessScore}/100\n\n${$json.output}` }}",
+        "otherOptions": {}
+      },
+      "id": "slack-customs-hold",
+      "name": "Slack — Customs Hold Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1240, 440]
+    }
+  ],
+  "connections": {
+    "ERP Shipment & PO Webhook": {
+      "main": [
+        [
+          {
+            "node": "Audit Export PI / CI / Packing List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Export PI / CI / Packing List": {
+      "main": [
+        [
+          {
+            "node": "Customs Ready Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customs Ready Gate": {
+      "main": [
+        [
+          {
+            "node": "Issue Signed QR Surat Jalan & PIN",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Customs Remediation Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Customs Remediation Brief",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Customs Remediation Brief": {
+      "main": [
+        [
+          {
+            "node": "Slack — Customs Hold Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
