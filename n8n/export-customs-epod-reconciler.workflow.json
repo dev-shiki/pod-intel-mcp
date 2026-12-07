@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup & Credentials (2 Minutes)\n\nAutomates **Export Proforma/Commercial Invoice/Packing List cross-document validation, live USITC HTS Section 301 duty checks, Split-PO quota enforcement, and Ed25519 QR e-POD Surat Jalan issuance**.\n\n### Required Environment Variables & Credentials\n1. **POD Intel API Key:** Set `RAPIDAPI_KEY` (`x-rapidapi-key`) or `NOVRANA_SERVICE_KEY` (`X-Novrana-Service-Key` for direct `pod.novrana.com` / `invoice-novrana` integration).\n2. **OpenAI Credential:** Connect OpenAI (`gpt-4o-mini`) on the **AI Trade & Customs Compliance Agent** node.\n3. **Slack & Google Sheets:** Connect Slack for customs hold alerts and Google Sheets for the `Trade_ePOD_Ledger` tab.",
+        "content": "## Setup & Credentials (2 Minutes)\n\nAutomates **Export Proforma/Commercial Invoice/Packing List cross-document validation, live USITC HTS Section 301 duty checks, Split-PO quota enforcement, and Ed25519 QR e-POD Surat Jalan issuance**.\n\n### Required Environment Variables & Credentials\n1. **POD Intel Service Auth:** Set `NOVRANA_SERVICE_KEY` (`X-Novrana-Service-Key` on `https://pod.novrana.com`). On n8n v2+, attach an HTTP Header Auth credential or set `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` if referencing `$env.NOVRANA_SERVICE_KEY`.\n2. **OpenAI Credential:** Connect your OpenAI credential (`gpt-4o-mini`) on the **OpenAI Chat Model** node wired to **AI Customs Remediation Brief**.\n3. **Slack Credential:** Connect Slack and set your target channel ID on **Slack - Customs Hold Alert**.\n4. **Webhook Payload:** POST `{ \"accountId\": \"acc_ops\", \"exportBundle\": { ... }, \"podDispatch\": { ... } }` to `/webhook/pod-intel-export-intake` (or POST a standalone `exportBundle` object directly for export-only audits).",
         "height": 340,
         "width": 540,
         "color": 4
@@ -47,7 +47,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify(($json.body ?? $json).exportBundle) }}",
+        "jsonBody": "={{ JSON.stringify((($json.body ?? $json).exportBundle ?? ($json.body ?? $json))) }}",
         "options": {
           "timeout": 20000
         }
