@@ -393,7 +393,49 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 120,
-                        "description": "Draft B/L or Sea Waybill number"
+                        "description": "Draft B/L or Air Waybill number"
+                      },
+                      "transportMode": {
+                        "type": "string",
+                        "enum": [
+                          "SEA_BL",
+                          "AIR_AWB"
+                        ],
+                        "default": "SEA_BL",
+                        "description": "Transport document mode (SEA_BL or AIR_AWB)"
+                      },
+                      "vesselVoyage": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "description": "Ocean vessel & voyage reference"
+                      },
+                      "portOfLoading": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "description": "UN/LOCODE or named port of loading"
+                      },
+                      "portOfDischarge": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "description": "UN/LOCODE or named port of discharge"
+                      },
+                      "shippedOnBoardDate": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "description": "Clean On-Board date YYYY-MM-DD"
+                      },
+                      "latestShipmentDate": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "description": "Optional UCP 600 Letter of Credit latest shipment deadline YYYY-MM-DD"
+                      },
+                      "freightTerms": {
+                        "type": "string",
+                        "enum": [
+                          "FREIGHT_PREPAID",
+                          "FREIGHT_COLLECT"
+                        ],
+                        "description": "B/L freight payment terms (FREIGHT_PREPAID or FREIGHT_COLLECT)"
                       },
                       "totalPackages": {
                         "type": "integer",
@@ -407,11 +449,41 @@
                         "maximum": 1000000000,
                         "description": "Gross cargo weight (kg) on B/L"
                       },
+                      "totalCbm": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100000,
+                        "description": "Total measurement volume (CBM) on B/L"
+                      },
                       "measurementCbm": {
                         "type": "number",
                         "exclusiveMinimum": 0,
                         "maximum": 100000,
-                        "description": "Measurement volume (CBM) on B/L"
+                        "description": "Alias for measurement volume (CBM) on B/L"
+                      },
+                      "containers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "containerNumber": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32,
+                              "description": "ISO 6346 ocean container number (e.g. CSQU3054383)"
+                            },
+                            "sealNumber": {
+                              "type": "string",
+                              "maxLength": 64,
+                              "description": "Carrier / customs high-security container seal number"
+                            }
+                          },
+                          "required": [
+                            "containerNumber"
+                          ]
+                        },
+                        "maxItems": 100,
+                        "description": "Container numbers and seal numbers on B/L"
                       },
                       "hsSixDigits": {
                         "type": "array",
@@ -424,9 +496,7 @@
                       }
                     },
                     "required": [
-                      "blNumber",
-                      "totalPackages",
-                      "grossWeightKg"
+                      "blNumber"
                     ],
                     "description": "Optional Bill of Lading draft"
                   },
@@ -796,6 +866,79 @@
                         "limitingFactor",
                         "riskFlags",
                         "options"
+                      ]
+                    },
+                    "billOfLadingCheck": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "blNumber": {
+                          "type": "string"
+                        },
+                        "transportMode": {
+                          "type": "string",
+                          "enum": [
+                            "SEA_BL",
+                            "AIR_AWB"
+                          ]
+                        },
+                        "packageCountMatch": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "grossWeightMatch": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "volumeCbmMatch": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "freightTermsCompliant": {
+                          "type": "boolean"
+                        },
+                        "lcCompliant": {
+                          "type": "boolean"
+                        },
+                        "containerCount": {
+                          "type": "integer"
+                        },
+                        "validContainerCount": {
+                          "type": "integer"
+                        },
+                        "invalidContainerNumbers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "missingSealContainers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "blNumber",
+                        "transportMode",
+                        "packageCountMatch",
+                        "grossWeightMatch",
+                        "volumeCbmMatch",
+                        "freightTermsCompliant",
+                        "lcCompliant",
+                        "containerCount",
+                        "validContainerCount",
+                        "invalidContainerNumbers",
+                        "missingSealContainers"
                       ]
                     },
                     "htsTariffChecks": {
@@ -2572,6 +2715,1048 @@
         }
       }
     },
+    "/v1/coretax-xml": {
+      "post": {
+        "summary": "Export XSD-compliant DJP Coretax TaxInvoiceBulk e-Faktur XML (PMK 131/2024 DPP Nilai Lain 11/12 & Kurs KMK)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "poId": {
+                    "type": "string",
+                    "pattern": "^po_[A-Za-z0-9]{16}$",
+                    "description": "Existing D1 po_<16-char> ID to load PO and confirmed e-PODs"
+                  },
+                  "masterPo": {
+                    "type": "object",
+                    "properties": {
+                      "poId": {
+                        "type": "string",
+                        "pattern": "^po_[A-Za-z0-9]{16}$",
+                        "description": "Optional po_<16-char> opaque identifier"
+                      },
+                      "poNumber": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120,
+                        "description": "Buyer Purchase Order number (e.g. PO-2026-8891)"
+                      },
+                      "buyerName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "description": "Legal buyer entity name"
+                      },
+                      "supplierName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "description": "Legal supplier entity name"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 8,
+                        "default": "IDR",
+                        "description": "ISO-4217 currency code (e.g. IDR, USD)"
+                      },
+                      "tolerancePct": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "default": 0,
+                        "description": "Allowed over-shipment tolerance percentage (0-50, default 0)"
+                      },
+                      "lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "description": "Canonical SKU or item code"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 400,
+                              "description": "Line item commercial description"
+                            },
+                            "orderedQty": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 100000000,
+                              "description": "Master PO ordered quantity"
+                            },
+                            "unitPrice": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000000,
+                              "description": "Contracted unit price in PO currency"
+                            },
+                            "uom": {
+                              "type": "string",
+                              "maxLength": 32,
+                              "default": "PCS",
+                              "description": "Unit of measure (e.g. PCS, KG, COIL, MT)"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "description",
+                            "orderedQty",
+                            "unitPrice"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 200,
+                        "description": "Ordered line items on the Master PO"
+                      }
+                    },
+                    "required": [
+                      "poNumber",
+                      "buyerName",
+                      "supplierName",
+                      "lines"
+                    ],
+                    "description": "Master PO specification (optional when poId is loaded from D1)"
+                  },
+                  "deliveries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "podId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "description": "Delivery Note e-POD ID (pod_<16-char>)"
+                        },
+                        "rcpId": {
+                          "type": "string",
+                          "maxLength": 64,
+                          "description": "Receipt ID once confirmed (rcp_<16-char>)"
+                        },
+                        "sjNumber": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120,
+                          "description": "Surat Jalan / Delivery Note number"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ISSUED",
+                            "CONFIRMED_FULL",
+                            "CONFIRMED_DISCREPANCY",
+                            "CANCELLED"
+                          ],
+                          "description": "Current delivery status"
+                        },
+                        "shippedLines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sku": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120,
+                                "description": "SKU code matching Master PO"
+                              },
+                              "description": {
+                                "type": "string",
+                                "maxLength": 400,
+                                "description": "Optional item description"
+                              },
+                              "shippedQty": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 100000000,
+                                "description": "Quantity dispatched on Surat Jalan"
+                              },
+                              "uom": {
+                                "type": "string",
+                                "maxLength": 32,
+                                "description": "Unit of measure"
+                              }
+                            },
+                            "required": [
+                              "sku",
+                              "shippedQty"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 200,
+                          "description": "Dispatched line quantities"
+                        },
+                        "confirmedLines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sku": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120,
+                                "description": "SKU code"
+                              },
+                              "shippedQty": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100000000,
+                                "description": "Quantity stated on Surat Jalan"
+                              },
+                              "acceptedQty": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100000000,
+                                "description": "Good quantity accepted at receiving dock"
+                              },
+                              "shortQty": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100000000,
+                                "default": 0,
+                                "description": "Shortage / missing quantity"
+                              },
+                              "damagedQty": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100000000,
+                                "default": 0,
+                                "description": "Damaged / rejected quantity"
+                              },
+                              "reason": {
+                                "type": "string",
+                                "maxLength": 400,
+                                "description": "Discrepancy or rejection note for debit/return memo"
+                              }
+                            },
+                            "required": [
+                              "sku",
+                              "shippedQty",
+                              "acceptedQty"
+                            ]
+                          },
+                          "maxItems": 200,
+                          "description": "Confirmed dock quantities (required when status is CONFIRMED_FULL or CONFIRMED_DISCREPANCY)"
+                        },
+                        "ed25519ReceiptSig": {
+                          "type": "string",
+                          "maxLength": 512,
+                          "description": "Base64url Ed25519 receipt signature"
+                        },
+                        "gps": {
+                          "type": "object",
+                          "properties": {
+                            "lat": {
+                              "type": "number",
+                              "minimum": -90,
+                              "maximum": 90,
+                              "description": "WGS84 latitude (-90 to 90)"
+                            },
+                            "lng": {
+                              "type": "number",
+                              "minimum": -180,
+                              "maximum": 180,
+                              "description": "WGS84 longitude (-180 to 180)"
+                            },
+                            "accuracyM": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100000,
+                              "description": "GPS horizontal accuracy in meters"
+                            }
+                          },
+                          "required": [
+                            "lat",
+                            "lng"
+                          ],
+                          "description": "Receiving dock GPS fix"
+                        },
+                        "photoSha256": {
+                          "type": "string",
+                          "pattern": "^[a-fA-F0-9]{64}$",
+                          "description": "Local WebCrypto SHA-256 hex digest of dock evidence photo"
+                        },
+                        "confirmedAt": {
+                          "type": "string",
+                          "maxLength": 64,
+                          "description": "ISO-8601 UTC dock confirmation timestamp"
+                        }
+                      },
+                      "required": [
+                        "podId",
+                        "sjNumber",
+                        "status",
+                        "shippedLines"
+                      ]
+                    },
+                    "maxItems": 200,
+                    "default": [],
+                    "description": "Delivery records & confirmed e-POD receipts"
+                  },
+                  "allowPartialConfirmedOnly": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Permit invoicing confirmed receipts while other partial deliveries remain ISSUED in transit"
+                  },
+                  "sellerTin": {
+                    "type": "string",
+                    "pattern": "^\\d{16}$",
+                    "description": "Seller 16-digit Indonesian NPWP / TIN"
+                  },
+                  "sellerIdtku": {
+                    "type": "string",
+                    "pattern": "^\\d{22}$",
+                    "description": "Seller 22-digit NITKU (defaults to <sellerTin>000000 headquarters)"
+                  },
+                  "buyerTin": {
+                    "type": "string",
+                    "pattern": "^\\d{16}$",
+                    "description": "Buyer 16-digit Indonesian NPWP / TIN"
+                  },
+                  "buyerIdtku": {
+                    "type": "string",
+                    "pattern": "^\\d{22}$",
+                    "description": "Buyer 22-digit NITKU (defaults to <buyerTin>000000 headquarters)"
+                  },
+                  "buyerName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Buyer legal name on e-Faktur (defaults to masterPo.buyerName)"
+                  },
+                  "buyerAddress": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400,
+                    "default": "-",
+                    "description": "Buyer registered tax address (<BuyerAdress>)"
+                  },
+                  "buyerEmail": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "default": "",
+                    "description": "Buyer accounts-payable email (<BuyerEmail>)"
+                  },
+                  "buyerCountry": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$",
+                    "default": "IDN",
+                    "description": "3-letter ISO country code (<BuyerCountry>, default IDN)"
+                  },
+                  "buyerDocument": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "default": "TIN",
+                    "description": "Buyer tax identity document type (<BuyerDocument>, default TIN)"
+                  },
+                  "buyerDocumentNumber": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "default": "-",
+                    "description": "Buyer secondary document number (<BuyerDocumentNumber>, default '-')"
+                  },
+                  "taxInvoiceDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "description": "Tax invoice date YYYY-MM-DD (defaults to current UTC date)"
+                  },
+                  "taxInvoiceOpt": {
+                    "type": "string",
+                    "enum": [
+                      "Normal",
+                      "Pengganti"
+                    ],
+                    "default": "Normal",
+                    "description": "TaxInvoiceOpt: Normal or Pengganti"
+                  },
+                  "trxCode": {
+                    "type": "string",
+                    "enum": [
+                      "04",
+                      "01",
+                      "07",
+                      "08"
+                    ],
+                    "default": "04",
+                    "description": "DJP Coretax transaction code: 04 (PMK 131/2024 DPP Nilai Lain 11/12), 01 (luxury/statutory 12%), 07 (PPN Tidak Dipungut), 08 (PPN Dibebaskan)"
+                  },
+                  "addInfo": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "default": "",
+                    "description": "Optional DJP AddInfo code"
+                  },
+                  "customDoc": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Optional CustomDoc reference (defaults to PO|SJ list)"
+                  },
+                  "refDesc": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Optional RefDesc reference (defaults to Master PO number)"
+                  },
+                  "facilityStamp": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Optional DJP FacilityStamp (e.g. TD.00504 for TrxCode 07 Kawasan Berikat)"
+                  },
+                  "kursKmkRate": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000,
+                    "description": "Ministry of Finance exchange rate (Kurs KMK IDR per 1 unit of foreign currency); required when Master PO currency is not IDR"
+                  }
+                },
+                "required": [
+                  "sellerTin",
+                  "buyerTin"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "DJP Coretax TaxInvoiceBulk XML export & pre-invoice gate evaluation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "invoiceReady": {
+                      "type": "boolean"
+                    },
+                    "verdict": {
+                      "type": "string",
+                      "enum": [
+                        "CORETAX_XML_READY",
+                        "BLOCKED_PRE_INVOICE_GATE"
+                      ]
+                    },
+                    "trxCode": {
+                      "type": "string",
+                      "enum": [
+                        "04",
+                        "01",
+                        "07",
+                        "08"
+                      ],
+                      "description": "DJP Coretax transaction code: 04 (PMK 131/2024 DPP Nilai Lain 11/12), 01 (luxury/statutory 12%), 07 (PPN Tidak Dipungut), 08 (PPN Dibebaskan)"
+                    },
+                    "taxScheme": {
+                      "type": "string",
+                      "enum": [
+                        "PMK_131_2024_DPP_NILAI_LAIN_11_12",
+                        "STATUTORY_12_PCT",
+                        "PPN_TIDAK_DIPUNGUT_07",
+                        "PPN_DIBEBASKAN_08"
+                      ]
+                    },
+                    "sellerTin": {
+                      "type": "string"
+                    },
+                    "sellerIdtku": {
+                      "type": "string"
+                    },
+                    "buyerTin": {
+                      "type": "string"
+                    },
+                    "buyerIdtku": {
+                      "type": "string"
+                    },
+                    "sourceCurrency": {
+                      "type": "string"
+                    },
+                    "kursKmkRate": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "blockingReasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "xml": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "poId": {
+                          "type": "string"
+                        },
+                        "poNumber": {
+                          "type": "string"
+                        },
+                        "taxInvoiceDate": {
+                          "type": "string"
+                        },
+                        "customDoc": {
+                          "type": "string"
+                        },
+                        "lineCount": {
+                          "type": "integer"
+                        },
+                        "totalTaxBaseIdr": {
+                          "type": "number"
+                        },
+                        "totalOtherTaxBaseIdr": {
+                          "type": "number"
+                        },
+                        "totalVatIdr": {
+                          "type": "number"
+                        },
+                        "totalDiscrepancyProtectedSourceCurrency": {
+                          "type": "number"
+                        },
+                        "confirmedPodIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "confirmedSjNumbers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "poId",
+                        "poNumber",
+                        "taxInvoiceDate",
+                        "customDoc",
+                        "lineCount",
+                        "totalTaxBaseIdr",
+                        "totalOtherTaxBaseIdr",
+                        "totalVatIdr",
+                        "totalDiscrepancyProtectedSourceCurrency",
+                        "confirmedPodIds",
+                        "confirmedSjNumbers"
+                      ]
+                    },
+                    "gate": {
+                      "type": "object",
+                      "properties": {
+                        "coretaxSafe": {
+                          "type": "boolean"
+                        },
+                        "verdict": {
+                          "type": "string",
+                          "enum": [
+                            "SAFE_TO_ISSUE_FAKTUR_PAJAK",
+                            "BLOCKED_PRE_INVOICE_GATE"
+                          ]
+                        },
+                        "blockingReasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "poId": {
+                          "type": "string"
+                        },
+                        "poNumber": {
+                          "type": "string"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "vatRatePct": {
+                          "type": "number"
+                        },
+                        "subtotalBeforeVat": {
+                          "type": "number"
+                        },
+                        "totalPpnAmount": {
+                          "type": "number"
+                        },
+                        "grandTotalWithVat": {
+                          "type": "number"
+                        },
+                        "totalDiscrepancyProtectedAmount": {
+                          "type": "number"
+                        },
+                        "invoiceableLines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sku": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "uom": {
+                                "type": "string"
+                              },
+                              "qty": {
+                                "type": "number"
+                              },
+                              "unitPrice": {
+                                "type": "number"
+                              },
+                              "lineSubtotal": {
+                                "type": "number"
+                              },
+                              "vatRatePct": {
+                                "type": "number"
+                              },
+                              "ppn11Or12Amount": {
+                                "type": "number"
+                              },
+                              "lineTotalWithVat": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "sku",
+                              "description",
+                              "uom",
+                              "qty",
+                              "unitPrice",
+                              "lineSubtotal",
+                              "vatRatePct",
+                              "ppn11Or12Amount",
+                              "lineTotalWithVat"
+                            ]
+                          }
+                        },
+                        "discrepancyDebitOrReturnLines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sku": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "shortQty": {
+                                "type": "number"
+                              },
+                              "damagedQty": {
+                                "type": "number"
+                              },
+                              "unitPrice": {
+                                "type": "number"
+                              },
+                              "unbilledDiscrepancyValue": {
+                                "type": "number"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "podIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "sku",
+                              "description",
+                              "shortQty",
+                              "damagedQty",
+                              "unitPrice",
+                              "unbilledDiscrepancyValue",
+                              "reason",
+                              "podIds"
+                            ]
+                          }
+                        },
+                        "tukarFakturChecklist": {
+                          "type": "object",
+                          "properties": {
+                            "poId": {
+                              "type": "string"
+                            },
+                            "poNumber": {
+                              "type": "string"
+                            },
+                            "buyerName": {
+                              "type": "string"
+                            },
+                            "supplierName": {
+                              "type": "string"
+                            },
+                            "currency": {
+                              "type": "string"
+                            },
+                            "confirmedPodIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "confirmedSjNumbers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "unconfirmedInTransitPodIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "receiptHashes": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "gpsTimestamps": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "podId": {
+                                    "type": "string"
+                                  },
+                                  "rcpId": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "sjNumber": {
+                                    "type": "string"
+                                  },
+                                  "lat": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "lng": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "accuracyM": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "photoSha256": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "confirmedAt": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "podId",
+                                  "rcpId",
+                                  "sjNumber",
+                                  "lat",
+                                  "lng",
+                                  "accuracyM",
+                                  "photoSha256",
+                                  "confirmedAt"
+                                ]
+                              }
+                            },
+                            "readyForCoretaxUpload": {
+                              "type": "boolean"
+                            },
+                            "kursKmkNote": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "DJP Coretax Kurs KMK IDR conversion requirement when PO currency is not IDR"
+                            }
+                          },
+                          "required": [
+                            "poId",
+                            "poNumber",
+                            "buyerName",
+                            "supplierName",
+                            "currency",
+                            "confirmedPodIds",
+                            "confirmedSjNumbers",
+                            "unconfirmedInTransitPodIds",
+                            "receiptHashes",
+                            "gpsTimestamps",
+                            "readyForCoretaxUpload"
+                          ]
+                        },
+                        "generatedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "coretaxSafe",
+                        "verdict",
+                        "blockingReasons",
+                        "poId",
+                        "poNumber",
+                        "currency",
+                        "vatRatePct",
+                        "subtotalBeforeVat",
+                        "totalPpnAmount",
+                        "grandTotalWithVat",
+                        "totalDiscrepancyProtectedAmount",
+                        "invoiceableLines",
+                        "discrepancyDebitOrReturnLines",
+                        "tukarFakturChecklist",
+                        "generatedAt"
+                      ]
+                    },
+                    "generatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "invoiceReady",
+                    "verdict",
+                    "trxCode",
+                    "taxScheme",
+                    "sellerTin",
+                    "sellerIdtku",
+                    "buyerTin",
+                    "buyerIdtku",
+                    "sourceCurrency",
+                    "kursKmkRate",
+                    "blockingReasons",
+                    "xml",
+                    "summary",
+                    "gate",
+                    "generatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation or SSRF error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "attemptsRemaining": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden or invalid PIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "attemptsRemaining": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "attemptsRemaining": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "attemptsRemaining": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "attemptsRemaining": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "attemptsRemaining": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "PIN locked after max attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "attemptsRemaining": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Auth misconfigured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "attemptsRemaining": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/issue-pod": {
       "post": {
         "summary": "Issue an Ed25519 signed QR Surat Jalan / e-POD with one-time 4-digit Receiver PIN",
@@ -2647,6 +3832,21 @@
                     "minItems": 1,
                     "maxItems": 200,
                     "description": "Items & quantities loaded onto truck"
+                  },
+                  "coaSealIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(coa|mtr)_[0-9A-Za-z]{16}$",
+                      "description": "Prefixed Spec Intel COA/MTR cryptographic seal ID (coa_<16-char> or mtr_<16-char>)"
+                    },
+                    "maxItems": 10,
+                    "description": "Optional Spec Intel COA/MTR seal IDs linked to this delivery (max 10)"
+                  },
+                  "supplierKybId": {
+                    "type": "string",
+                    "pattern": "^kyb_[0-9A-Za-z]{16}$",
+                    "description": "Optional Supplier KYB verification ID linked to this delivery"
                   },
                   "masterPo": {
                     "type": "object",
@@ -2828,9 +4028,32 @@
                       "type": "string",
                       "format": "uri"
                     },
+                    "printableSjUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
                     "publicReceiptVerifierUrl": {
                       "type": "string",
                       "format": "uri"
+                    },
+                    "qrCodeSvg": {
+                      "type": "string"
+                    },
+                    "coaSealIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^(coa|mtr)_[0-9A-Za-z]{16}$",
+                        "description": "Prefixed Spec Intel COA/MTR cryptographic seal ID (coa_<16-char> or mtr_<16-char>)"
+                      }
+                    },
+                    "supplierKybId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^kyb_[0-9A-Za-z]{16}$",
+                      "description": "Prefixed Supplier KYB verification ID (kyb_<16-char>)"
                     },
                     "printableSuratJalanHtml": {
                       "type": "string"
@@ -2852,7 +4075,9 @@
                     "ed25519IssuanceSig",
                     "keyId",
                     "qrDockScanUrl",
+                    "printableSjUrl",
                     "publicReceiptVerifierUrl",
+                    "qrCodeSvg",
                     "printableSuratJalanHtml",
                     "issuedAt"
                   ]
@@ -4296,7 +5521,49 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 120,
-                              "description": "Draft B/L or Sea Waybill number"
+                              "description": "Draft B/L or Air Waybill number"
+                            },
+                            "transportMode": {
+                              "type": "string",
+                              "enum": [
+                                "SEA_BL",
+                                "AIR_AWB"
+                              ],
+                              "default": "SEA_BL",
+                              "description": "Transport document mode (SEA_BL or AIR_AWB)"
+                            },
+                            "vesselVoyage": {
+                              "type": "string",
+                              "maxLength": 160,
+                              "description": "Ocean vessel & voyage reference"
+                            },
+                            "portOfLoading": {
+                              "type": "string",
+                              "maxLength": 160,
+                              "description": "UN/LOCODE or named port of loading"
+                            },
+                            "portOfDischarge": {
+                              "type": "string",
+                              "maxLength": 160,
+                              "description": "UN/LOCODE or named port of discharge"
+                            },
+                            "shippedOnBoardDate": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                              "description": "Clean On-Board date YYYY-MM-DD"
+                            },
+                            "latestShipmentDate": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                              "description": "Optional UCP 600 Letter of Credit latest shipment deadline YYYY-MM-DD"
+                            },
+                            "freightTerms": {
+                              "type": "string",
+                              "enum": [
+                                "FREIGHT_PREPAID",
+                                "FREIGHT_COLLECT"
+                              ],
+                              "description": "B/L freight payment terms (FREIGHT_PREPAID or FREIGHT_COLLECT)"
                             },
                             "totalPackages": {
                               "type": "integer",
@@ -4310,11 +5577,41 @@
                               "maximum": 1000000000,
                               "description": "Gross cargo weight (kg) on B/L"
                             },
+                            "totalCbm": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 100000,
+                              "description": "Total measurement volume (CBM) on B/L"
+                            },
                             "measurementCbm": {
                               "type": "number",
                               "exclusiveMinimum": 0,
                               "maximum": 100000,
-                              "description": "Measurement volume (CBM) on B/L"
+                              "description": "Alias for measurement volume (CBM) on B/L"
+                            },
+                            "containers": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "containerNumber": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 32,
+                                    "description": "ISO 6346 ocean container number (e.g. CSQU3054383)"
+                                  },
+                                  "sealNumber": {
+                                    "type": "string",
+                                    "maxLength": 64,
+                                    "description": "Carrier / customs high-security container seal number"
+                                  }
+                                },
+                                "required": [
+                                  "containerNumber"
+                                ]
+                              },
+                              "maxItems": 100,
+                              "description": "Container numbers and seal numbers on B/L"
                             },
                             "hsSixDigits": {
                               "type": "array",
@@ -4327,9 +5624,7 @@
                             }
                           },
                           "required": [
-                            "blNumber",
-                            "totalPackages",
-                            "grossWeightKg"
+                            "blNumber"
                           ],
                           "description": "Optional Bill of Lading draft"
                         },
@@ -4741,6 +6036,79 @@
                                   "limitingFactor",
                                   "riskFlags",
                                   "options"
+                                ]
+                              },
+                              "billOfLadingCheck": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "blNumber": {
+                                    "type": "string"
+                                  },
+                                  "transportMode": {
+                                    "type": "string",
+                                    "enum": [
+                                      "SEA_BL",
+                                      "AIR_AWB"
+                                    ]
+                                  },
+                                  "packageCountMatch": {
+                                    "type": [
+                                      "boolean",
+                                      "null"
+                                    ]
+                                  },
+                                  "grossWeightMatch": {
+                                    "type": [
+                                      "boolean",
+                                      "null"
+                                    ]
+                                  },
+                                  "volumeCbmMatch": {
+                                    "type": [
+                                      "boolean",
+                                      "null"
+                                    ]
+                                  },
+                                  "freightTermsCompliant": {
+                                    "type": "boolean"
+                                  },
+                                  "lcCompliant": {
+                                    "type": "boolean"
+                                  },
+                                  "containerCount": {
+                                    "type": "integer"
+                                  },
+                                  "validContainerCount": {
+                                    "type": "integer"
+                                  },
+                                  "invalidContainerNumbers": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "missingSealContainers": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "blNumber",
+                                  "transportMode",
+                                  "packageCountMatch",
+                                  "grossWeightMatch",
+                                  "volumeCbmMatch",
+                                  "freightTermsCompliant",
+                                  "lcCompliant",
+                                  "containerCount",
+                                  "validContainerCount",
+                                  "invalidContainerNumbers",
+                                  "missingSealContainers"
                                 ]
                               },
                               "htsTariffChecks": {
@@ -5274,6 +6642,22 @@
                     },
                     "signatureVerifiedOffline": {
                       "type": "boolean"
+                    },
+                    "coaSealIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^(coa|mtr)_[0-9A-Za-z]{16}$",
+                        "description": "Prefixed Spec Intel COA/MTR cryptographic seal ID (coa_<16-char> or mtr_<16-char>)"
+                      }
+                    },
+                    "supplierKybId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^kyb_[0-9A-Za-z]{16}$",
+                      "description": "Prefixed Supplier KYB verification ID (kyb_<16-char>)"
                     },
                     "issuedAt": {
                       "type": "string"
