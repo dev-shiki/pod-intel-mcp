@@ -3095,7 +3095,7 @@
                     "type": "string",
                     "maxLength": 200,
                     "default": "",
-                    "description": "Optional DJP AddInfo code"
+                    "description": "Optional DJP AddInfo facility basis code (defaults to TD.00504 for TrxCode 07 or TD.00508 for TrxCode 08)"
                   },
                   "customDoc": {
                     "type": "string",
@@ -3110,7 +3110,7 @@
                   "facilityStamp": {
                     "type": "string",
                     "maxLength": 64,
-                    "description": "Optional DJP FacilityStamp (e.g. TD.00504 for TrxCode 07 Kawasan Berikat)"
+                    "description": "Optional DJP FacilityStamp (defaults to TD.01104 for TrxCode 07 or TD.01108 for TrxCode 08)"
                   },
                   "kursKmkRate": {
                     "type": "number",
@@ -3224,6 +3224,12 @@
                         "totalVatIdr": {
                           "type": "number"
                         },
+                        "collectedVatIdr": {
+                          "type": "number"
+                        },
+                        "totalPayableIdr": {
+                          "type": "number"
+                        },
                         "totalDiscrepancyProtectedSourceCurrency": {
                           "type": "number"
                         },
@@ -3249,6 +3255,8 @@
                         "totalTaxBaseIdr",
                         "totalOtherTaxBaseIdr",
                         "totalVatIdr",
+                        "collectedVatIdr",
+                        "totalPayableIdr",
                         "totalDiscrepancyProtectedSourceCurrency",
                         "confirmedPodIds",
                         "confirmedSjNumbers"
