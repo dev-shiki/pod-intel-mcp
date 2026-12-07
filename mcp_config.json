@@ -2,8 +2,7 @@
   "mcpServers": {
     "pod-intel": {
       "type": "streamable-http",
-      "url": "https://mcp-pod.novrana.com/mcp",
-      "description": "Export PI/CI/Packing-List Customs Reconciler, Incoterms 2020 & Live USITC HTS Lookup, Split-PO Quota Blocker, Coretax Pre-Invoice Gate, and Ed25519 QR e-POD Engine (x402 Base USDC)."
+      "url": "https://mcp-pod.novrana.com/mcp"
     }
   }
 }

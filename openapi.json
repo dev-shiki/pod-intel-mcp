@@ -107,8 +107,7 @@
                             },
                             "qty": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 100000000,
                               "description": "Invoiced quantity"
                             },
@@ -224,8 +223,7 @@
                             },
                             "qty": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 100000000,
                               "description": "Invoiced quantity"
                             },
@@ -277,29 +275,25 @@
                       },
                       "declaredTotalCartons": {
                         "type": "integer",
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
+                        "exclusiveMinimum": 0,
                         "maximum": 1000000,
                         "description": "Total carton/package count declared on PL"
                       },
                       "declaredTotalNetWeightKg": {
                         "type": "number",
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
+                        "exclusiveMinimum": 0,
                         "maximum": 1000000000,
                         "description": "Total net weight (kg) declared on PL"
                       },
                       "declaredTotalGrossWeightKg": {
                         "type": "number",
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
+                        "exclusiveMinimum": 0,
                         "maximum": 1000000000,
                         "description": "Total gross weight (kg) declared on PL"
                       },
                       "declaredTotalCbm": {
                         "type": "number",
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
+                        "exclusiveMinimum": 0,
                         "maximum": 100000,
                         "description": "Optional total volume (CBM) declared on PL"
                       },
@@ -328,50 +322,43 @@
                             },
                             "unitsPerCarton": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 10000000,
                               "description": "Units of SKU per single carton"
                             },
                             "netWeightPerCartonKg": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 50000,
                               "description": "Net weight per carton in kg"
                             },
                             "grossWeightPerCartonKg": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 50000,
                               "description": "Gross weight per carton in kg"
                             },
                             "lengthCm": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 1200,
                               "description": "Outer carton length in cm"
                             },
                             "widthCm": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 1200,
                               "description": "Outer carton width in cm"
                             },
                             "heightCm": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 1200,
                               "description": "Outer carton height in cm"
                             },
                             "cbmPerCarton": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 100,
                               "description": "Explicit CBM per carton when L/W/H cm dimensions are omitted"
                             }
@@ -410,22 +397,19 @@
                       },
                       "totalPackages": {
                         "type": "integer",
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
+                        "exclusiveMinimum": 0,
                         "maximum": 1000000,
                         "description": "Package/carton count on B/L"
                       },
                       "grossWeightKg": {
                         "type": "number",
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
+                        "exclusiveMinimum": 0,
                         "maximum": 1000000000,
                         "description": "Gross cargo weight (kg) on B/L"
                       },
                       "measurementCbm": {
                         "type": "number",
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
+                        "exclusiveMinimum": 0,
                         "maximum": 100000,
                         "description": "Measurement volume (CBM) on B/L"
                       },
@@ -505,19 +489,25 @@
                             "type": "string"
                           },
                           "sku": {
-                            "type": "string",
-                            "nullable": true
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "message": {
                             "type": "string"
                           },
                           "expected": {
-                            "type": "string",
-                            "nullable": true
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "actual": {
-                            "type": "string",
-                            "nullable": true
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -556,8 +546,10 @@
                           "type": "number"
                         },
                         "declaredTotalCbm": {
-                          "type": "number",
-                          "nullable": true
+                          "type": [
+                            "number",
+                            "null"
+                          ]
                         },
                         "cartonSequenceContiguous": {
                           "type": "boolean"
@@ -611,8 +603,10 @@
                           "type": "number"
                         },
                         "declaredTotalAmount": {
-                          "type": "number",
-                          "nullable": true
+                          "type": [
+                            "number",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -722,8 +716,7 @@
                         },
                         "recommendedContainerCount": {
                           "type": "integer",
-                          "minimum": 0,
-                          "exclusiveMinimum": true
+                          "exclusiveMinimum": 0
                         },
                         "limitingFactor": {
                           "type": "string",
@@ -754,8 +747,7 @@
                               },
                               "containersNeeded": {
                                 "type": "integer",
-                                "minimum": 0,
-                                "exclusiveMinimum": true
+                                "exclusiveMinimum": 0
                               },
                               "theoreticalVolumeUtilizationPct": {
                                 "type": "number"
@@ -824,8 +816,10 @@
                             "type": "boolean"
                           },
                           "topMatch": {
-                            "type": "object",
-                            "nullable": true,
+                            "type": [
+                              "object",
+                              "null"
+                            ],
                             "properties": {
                               "htsno": {
                                 "type": "string"
@@ -1174,15 +1168,14 @@
                             },
                             "orderedQty": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 100000000,
                               "description": "Master PO ordered quantity"
                             },
                             "unitPrice": {
                               "type": "number",
                               "minimum": 0,
-                              "maximum": 1000000000000000,
+                              "maximum": 1000000000000,
                               "description": "Contracted unit price in PO currency"
                             },
                             "uom": {
@@ -1262,8 +1255,7 @@
                               },
                               "shippedQty": {
                                 "type": "number",
-                                "minimum": 0,
-                                "exclusiveMinimum": true,
+                                "exclusiveMinimum": 0,
                                 "maximum": 100000000,
                                 "description": "Quantity dispatched on Surat Jalan"
                               },
@@ -1402,8 +1394,7 @@
                         },
                         "qty": {
                           "type": "number",
-                          "minimum": 0,
-                          "exclusiveMinimum": true,
+                          "exclusiveMinimum": 0,
                           "maximum": 100000000,
                           "description": "Proposed dispatch quantity"
                         }
@@ -1865,15 +1856,14 @@
                             },
                             "orderedQty": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 100000000,
                               "description": "Master PO ordered quantity"
                             },
                             "unitPrice": {
                               "type": "number",
                               "minimum": 0,
-                              "maximum": 1000000000000000,
+                              "maximum": 1000000000000,
                               "description": "Contracted unit price in PO currency"
                             },
                             "uom": {
@@ -1953,8 +1943,7 @@
                               },
                               "shippedQty": {
                                 "type": "number",
-                                "minimum": 0,
-                                "exclusiveMinimum": true,
+                                "exclusiveMinimum": 0,
                                 "maximum": 100000000,
                                 "description": "Quantity dispatched on Surat Jalan"
                               },
@@ -2287,31 +2276,43 @@
                                 "type": "string"
                               },
                               "rcpId": {
-                                "type": "string",
-                                "nullable": true
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               },
                               "sjNumber": {
                                 "type": "string"
                               },
                               "lat": {
-                                "type": "number",
-                                "nullable": true
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
                               },
                               "lng": {
-                                "type": "number",
-                                "nullable": true
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
                               },
                               "accuracyM": {
-                                "type": "number",
-                                "nullable": true
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
                               },
                               "photoSha256": {
-                                "type": "string",
-                                "nullable": true
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               },
                               "confirmedAt": {
-                                "type": "string",
-                                "nullable": true
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
@@ -2328,6 +2329,13 @@
                         },
                         "readyForCoretaxUpload": {
                           "type": "boolean"
+                        },
+                        "kursKmkNote": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "DJP Coretax Kurs KMK IDR conversion requirement when PO currency is not IDR"
                         }
                       },
                       "required": [
@@ -2621,8 +2629,7 @@
                         },
                         "shippedQty": {
                           "type": "number",
-                          "minimum": 0,
-                          "exclusiveMinimum": true,
+                          "exclusiveMinimum": 0,
                           "maximum": 100000000,
                           "description": "Quantity dispatched on Surat Jalan"
                         },
@@ -2700,15 +2707,14 @@
                             },
                             "orderedQty": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 100000000,
                               "description": "Master PO ordered quantity"
                             },
                             "unitPrice": {
                               "type": "number",
                               "minimum": 0,
-                              "maximum": 1000000000000000,
+                              "maximum": 1000000000000,
                               "description": "Contracted unit price in PO currency"
                             },
                             "uom": {
@@ -2781,8 +2787,10 @@
                       "description": "Prefixed opaque Delivery Note / e-POD ID (pod_<16-char-base62>)"
                     },
                     "poId": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "poNumber": {
                       "type": "string"
@@ -3215,8 +3223,10 @@
                       "description": "Prefixed opaque Dock Confirmation Receipt ID (rcp_<16-char-base62>)"
                     },
                     "poId": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "poNumber": {
                       "type": "string"
@@ -3288,12 +3298,16 @@
                       "type": "string"
                     },
                     "receiverNotes": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "gps": {
-                      "type": "object",
-                      "nullable": true,
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "properties": {
                         "lat": {
                           "type": "number",
@@ -3321,8 +3335,10 @@
                       "description": "Receiving dock GPS coordinates"
                     },
                     "photoSha256": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "ed25519ReceiptSig": {
                       "type": "string"
@@ -3681,8 +3697,10 @@
                       }
                     },
                     "incotermValuationNote": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "queriedAt": {
                       "type": "string"
@@ -3992,8 +4010,7 @@
                                   },
                                   "qty": {
                                     "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
+                                    "exclusiveMinimum": 0,
                                     "maximum": 100000000,
                                     "description": "Invoiced quantity"
                                   },
@@ -4109,8 +4126,7 @@
                                   },
                                   "qty": {
                                     "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
+                                    "exclusiveMinimum": 0,
                                     "maximum": 100000000,
                                     "description": "Invoiced quantity"
                                   },
@@ -4162,29 +4178,25 @@
                             },
                             "declaredTotalCartons": {
                               "type": "integer",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 1000000,
                               "description": "Total carton/package count declared on PL"
                             },
                             "declaredTotalNetWeightKg": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 1000000000,
                               "description": "Total net weight (kg) declared on PL"
                             },
                             "declaredTotalGrossWeightKg": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 1000000000,
                               "description": "Total gross weight (kg) declared on PL"
                             },
                             "declaredTotalCbm": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 100000,
                               "description": "Optional total volume (CBM) declared on PL"
                             },
@@ -4213,50 +4225,43 @@
                                   },
                                   "unitsPerCarton": {
                                     "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
+                                    "exclusiveMinimum": 0,
                                     "maximum": 10000000,
                                     "description": "Units of SKU per single carton"
                                   },
                                   "netWeightPerCartonKg": {
                                     "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
+                                    "exclusiveMinimum": 0,
                                     "maximum": 50000,
                                     "description": "Net weight per carton in kg"
                                   },
                                   "grossWeightPerCartonKg": {
                                     "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
+                                    "exclusiveMinimum": 0,
                                     "maximum": 50000,
                                     "description": "Gross weight per carton in kg"
                                   },
                                   "lengthCm": {
                                     "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
+                                    "exclusiveMinimum": 0,
                                     "maximum": 1200,
                                     "description": "Outer carton length in cm"
                                   },
                                   "widthCm": {
                                     "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
+                                    "exclusiveMinimum": 0,
                                     "maximum": 1200,
                                     "description": "Outer carton width in cm"
                                   },
                                   "heightCm": {
                                     "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
+                                    "exclusiveMinimum": 0,
                                     "maximum": 1200,
                                     "description": "Outer carton height in cm"
                                   },
                                   "cbmPerCarton": {
                                     "type": "number",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true,
+                                    "exclusiveMinimum": 0,
                                     "maximum": 100,
                                     "description": "Explicit CBM per carton when L/W/H cm dimensions are omitted"
                                   }
@@ -4295,22 +4300,19 @@
                             },
                             "totalPackages": {
                               "type": "integer",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 1000000,
                               "description": "Package/carton count on B/L"
                             },
                             "grossWeightKg": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 1000000000,
                               "description": "Gross cargo weight (kg) on B/L"
                             },
                             "measurementCbm": {
                               "type": "number",
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "exclusiveMinimum": 0,
                               "maximum": 100000,
                               "description": "Measurement volume (CBM) on B/L"
                             },
@@ -4432,19 +4434,25 @@
                                       "type": "string"
                                     },
                                     "sku": {
-                                      "type": "string",
-                                      "nullable": true
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
                                     },
                                     "message": {
                                       "type": "string"
                                     },
                                     "expected": {
-                                      "type": "string",
-                                      "nullable": true
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
                                     },
                                     "actual": {
-                                      "type": "string",
-                                      "nullable": true
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -4483,8 +4491,10 @@
                                     "type": "number"
                                   },
                                   "declaredTotalCbm": {
-                                    "type": "number",
-                                    "nullable": true
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
                                   },
                                   "cartonSequenceContiguous": {
                                     "type": "boolean"
@@ -4538,8 +4548,10 @@
                                     "type": "number"
                                   },
                                   "declaredTotalAmount": {
-                                    "type": "number",
-                                    "nullable": true
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -4649,8 +4661,7 @@
                                   },
                                   "recommendedContainerCount": {
                                     "type": "integer",
-                                    "minimum": 0,
-                                    "exclusiveMinimum": true
+                                    "exclusiveMinimum": 0
                                   },
                                   "limitingFactor": {
                                     "type": "string",
@@ -4681,8 +4692,7 @@
                                         },
                                         "containersNeeded": {
                                           "type": "integer",
-                                          "minimum": 0,
-                                          "exclusiveMinimum": true
+                                          "exclusiveMinimum": 0
                                         },
                                         "theoreticalVolumeUtilizationPct": {
                                           "type": "number"
@@ -4751,8 +4761,10 @@
                                       "type": "boolean"
                                     },
                                     "topMatch": {
-                                      "type": "object",
-                                      "nullable": true,
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
                                       "properties": {
                                         "htsno": {
                                           "type": "string"
@@ -5071,12 +5083,16 @@
                       "description": "Prefixed opaque Delivery Note / e-POD ID (pod_<16-char-base62>)"
                     },
                     "rcpId": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "poId": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "poNumber": {
                       "type": "string"
@@ -5126,8 +5142,7 @@
                           },
                           "shippedQty": {
                             "type": "number",
-                            "minimum": 0,
-                            "exclusiveMinimum": true,
+                            "exclusiveMinimum": 0,
                             "maximum": 100000000,
                             "description": "Quantity dispatched on Surat Jalan"
                           },
@@ -5144,8 +5159,10 @@
                       }
                     },
                     "confirmedLines": {
-                      "type": "array",
-                      "nullable": true,
+                      "type": [
+                        "array",
+                        "null"
+                      ],
                       "items": {
                         "type": "object",
                         "properties": {
@@ -5195,16 +5212,22 @@
                       }
                     },
                     "receiverName": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "receiverNotes": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "gps": {
-                      "type": "object",
-                      "nullable": true,
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "properties": {
                         "lat": {
                           "type": "number",
@@ -5232,15 +5255,19 @@
                       "description": "Receiving dock GPS coordinates"
                     },
                     "photoSha256": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "ed25519IssuanceSig": {
                       "type": "string"
                     },
                     "ed25519ReceiptSig": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "keyId": {
                       "type": "string"
@@ -5252,8 +5279,10 @@
                       "type": "string"
                     },
                     "confirmedAt": {
-                      "type": "string",
-                      "nullable": true
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -5479,5 +5508,6 @@
         }
       }
     }
-  }
+  },
+  "webhooks": {}
 }

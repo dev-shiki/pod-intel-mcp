@@ -41,13 +41,13 @@
             },
             {
               "name": "X-Novrana-Account-Id",
-              "value": "={{ $json.accountId || 'acc_n8n_ops' }}"
+              "value": "={{ ($json.body ?? $json).accountId || 'acc_n8n_ops' }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.exportBundle) }}",
+        "jsonBody": "={{ JSON.stringify(($json.body ?? $json).exportBundle) }}",
         "options": {
           "timeout": 20000
         }
@@ -102,13 +102,13 @@
             },
             {
               "name": "X-Novrana-Account-Id",
-              "value": "={{ $('ERP Shipment & PO Webhook').first().json.accountId || 'acc_n8n_ops' }}"
+              "value": "={{ (($('ERP Shipment & PO Webhook').first().json.body ?? $('ERP Shipment & PO Webhook').first().json).accountId) || 'acc_n8n_ops' }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('ERP Shipment & PO Webhook').first().json.podDispatch) }}",
+        "jsonBody": "={{ JSON.stringify(($('ERP Shipment & PO Webhook').first().json.body ?? $('ERP Shipment & PO Webhook').first().json).podDispatch) }}",
         "options": {
           "timeout": 15000
         }
